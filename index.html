@@ -1,0 +1,907 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BarberJF — gestão simples para barbearias de Juiz de Fora</title>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--ink:#171a1f;--mut:#6b7280;--line:#e6e3dc;--acc:#0f766e;--acc-d:#0b5f59;--ok:#15803d;--warn:#b45309;--bad:#b91c1c;--radius:14px}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:40px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:36px;height:36px;border-radius:10px;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:18px;flex:none}
+.brand strong{display:block;font-size:15px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw}
+.brand small{color:var(--mut);font-size:11.5px}
+.pill{background:#eef7f5;color:var(--acc-d);border:1px solid #d5eae6;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+nav{display:flex;gap:4px;overflow-x:auto;padding:8px 12px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:65px;z-index:19;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:none;border:0;background:transparent;color:var(--mut);font:inherit;font-size:13px;font-weight:600;padding:8px 11px;border-radius:10px;cursor:pointer}
+nav button.on{background:var(--acc);color:#fff}
+main{padding:14px 12px;max-width:960px;margin:0 auto}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(2,1fr)}
+@media(min-width:640px){.grid{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px}
+.kpi b{display:block;font-size:20px;line-height:1.2;margin-top:2px}
+.kpi span{font-size:12px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-top:12px}
+.card h2{font-size:13px;margin:0 0 10px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.row:first-of-type{border-top:0}
+.row .who{flex:1 1 160px;min-width:0}
+.row .who b{font-size:14.5px;display:block;overflow-wrap:anywhere}
+.acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+@media(max-width:560px){.acts{flex:1 0 100%;justify-content:flex-start}}
+.row .who small{color:var(--mut);font-size:12px;display:block}
+.time{font-weight:700;font-variant-numeric:tabular-nums;width:52px;flex:none;color:var(--acc-d)}
+.tag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap;text-transform:uppercase;letter-spacing:.03em}
+.t-agendado{background:#fff4e5;color:var(--warn)}
+.t-confirmado{background:#e8f5ee;color:var(--ok)}
+.t-atendido{background:#eef2ff;color:#3730a3}
+.t-faltou{border:1px solid #f3c9c9;background:#fdeaea;color:var(--bad)}
+.t-cancelado{background:#f1f1ef;color:#6b7280}
+.t-pago{background:#e8f5ee;color:var(--ok)}
+.t-pendente{background:#fff4e5;color:var(--warn)}
+button,a.btn{font:inherit;font-size:13px;font-weight:600;border-radius:9px;padding:7px 11px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+button.ghost{background:transparent}
+button.wa,a.wa{background:#25d366;border-color:#25d366;color:#06381b}
+button.danger{background:#fff;border-color:#f3c9c9;color:var(--bad)}
+button:active{transform:translateY(1px)}
+button[disabled]{opacity:.55;cursor:progress}
+.btnrow{display:flex;gap:6px;flex-wrap:wrap}
+.datenav{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.datenav .d{flex:1;text-align:center;font-weight:700;font-size:15px}
+.datenav .d small{display:block;font-weight:500;color:var(--mut);font-size:12px}
+.empty{color:var(--mut);font-size:13px;padding:16px 0;text-align:center}
+input,select,textarea{font:inherit;font-size:14.5px;width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:2px solid #cfe9e4;outline-offset:1px}
+label{display:block;font-size:12.5px;font-weight:600;color:var(--mut);margin:10px 0 4px}
+.field2{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.modal{position:fixed;inset:0;background:rgba(20,22,26,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:0}
+.modal[hidden]{display:none}
+.sheet{background:var(--card);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px 22px}
+@media(min-width:640px){.modal{align-items:center}.sheet{border-radius:18px}}
+.sheet h3{margin:0 0 4px;font-size:17px}
+.sheet p.sub{margin:0 0 8px;color:var(--mut);font-size:13px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{border:1px solid #d9d5cc;border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:600;background:#fff;cursor:pointer;font-family:inherit}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#171a1f;color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;z-index:80;max-width:90vw;text-align:center}
+.toast[hidden]{display:none}
+.msg{background:#f3f7f6;border:1px dashed #cfe3df;border-radius:10px;padding:9px 11px;font-size:12.5px;color:#2b3d3a;margin:8px 0;white-space:pre-wrap}
+.help{font-size:12.5px;color:var(--mut);line-height:1.5}
+.alert{border-radius:10px;padding:9px 12px;font-size:13px;margin:10px 0;line-height:1.45}
+.alert.err{background:#fdeaea;color:#8a1c1c;border:1px solid #f3c9c9}
+.alert.warn{background:#fff8e6;color:#6b4e06;border:1px solid #f0e0b8}
+.login{max-width:380px;margin:8vh auto;padding:0 16px}
+.login .card{padding:20px}
+.login h1{font-size:19px;margin:0 0 2px}
+.login p.lead{margin:0 0 14px;color:var(--mut);font-size:13px}
+.login .logo{width:44px;height:44px;font-size:22px;border-radius:12px;margin-bottom:12px}
+details summary{cursor:pointer;font-size:12.5px;color:var(--mut);margin-top:12px}
+.sk{background:linear-gradient(90deg,#eeece6,#f7f6f2,#eeece6);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:8px;height:14px;margin:8px 0}
+@keyframes sk{0%{background-position:0 0}100%{background-position:-200% 0}}
+.srch{margin-bottom:4px}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal" class="modal" hidden><div class="sheet" id="sheet"></div></div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+/* =========================================================================
+   BarberJF — front-end ligado na API (Node/Express + PostgreSQL)
+   Regras: token em localStorage, barbearia vem do token (nunca daqui),
+   401 = sessão expirada, 409 = horário ocupado.
+   ========================================================================= */
+
+const CHAVES = { token:'barberjf.token', sessao:'barberjf.sessao', api:'barberjf.api' };
+const API_PADRAO = location.protocol === 'file:' ? 'http://localhost:3000' : '';
+const TABS = [['painel','Painel'],['agenda','Agenda'],['clientes','Clientes'],['pagamentos','Pagamentos'],['lembretes','Lembretes'],['config','Config']];
+
+/* ---------------------------- utilitários ---------------------------- */
+const pad = n => String(n).padStart(2,'0');
+function hojeLocal(){ const d = new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function addDias(iso, n){ const d = new Date(iso+'T12:00:00'); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+const dBR = s => (s||'').slice(8,10)+'/'+(s||'').slice(5,7);
+function dLong(iso){
+  if(!iso) return '';
+  const d = new Date(iso+'T12:00:00');
+  const wd = ['dom','seg','ter','qua','qui','sex','sáb'][d.getDay()];
+  return wd+', '+pad(d.getDate())+'/'+pad(d.getMonth()+1);
+}
+const brl = c => 'R$ '+(Number(c||0)/100).toFixed(2).replace('.',',');
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const foneFmt = f => { const d = String(f||'').replace(/\D/g,'').slice(-11); return d.length===11 ? '('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7) : String(f||''); };
+const soDigitos = f => String(f||'').replace(/\D/g,'');
+function wa(fone, texto){
+  let d = soDigitos(fone);
+  if(d.length <= 11) d = '55'+d;
+  return 'https://wa.me/'+d+'?text='+encodeURIComponent(texto);
+}
+const horaLocal = iso => iso ? new Date(iso).toLocaleTimeString('pt-BR', { timeZone:'America/Sao_Paulo', hour:'2-digit', minute:'2-digit' }) : '';
+const dataLocal = iso => iso ? new Intl.DateTimeFormat('sv-SE', { timeZone:'America/Sao_Paulo' }).format(new Date(iso)) : '';
+
+const ROTULO = { agendado:'agendado', confirmado:'confirmado', atendido:'atendido', faltou:'faltou', cancelado:'cancelado' };
+
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.hidden = false;
+  clearTimeout(window._tt); window._tt = setTimeout(()=>{ el.hidden = true; }, 3200);
+}
+
+const estado = {
+  tab:'painel',
+  data: hojeLocal(),
+  busca:'',
+  pagFiltro:'pendente',
+  sessao: lerSessao(),
+  dados:null,
+  carregando:false,
+  erro:null,
+  aviso:''
+};
+
+/* ------------------------------ sessão ------------------------------ */
+function lerSessao(){
+  try{
+    const token = localStorage.getItem(CHAVES.token);
+    const s = JSON.parse(localStorage.getItem(CHAVES.sessao) || 'null');
+    if(!token || !s) return null;
+    if(s.expira_em && new Date(s.expira_em) < new Date()){
+      localStorage.removeItem(CHAVES.token); localStorage.removeItem(CHAVES.sessao);
+      return null;
+    }
+    return { ...s, token };
+  } catch { return null; }
+}
+function guardarSessao(r){
+  localStorage.setItem(CHAVES.token, r.token);
+  localStorage.setItem(CHAVES.sessao, JSON.stringify({ usuario:r.usuario, barbearia:r.barbearia, expira_em:r.expira_em }));
+  estado.sessao = { usuario:r.usuario, barbearia:r.barbearia, expira_em:r.expira_em, token:r.token };
+}
+function sair(aviso){
+  localStorage.removeItem(CHAVES.token);
+  localStorage.removeItem(CHAVES.sessao);
+  estado.sessao = null; estado.dados = null; estado.erro = null;
+  estado.aviso = aviso || '';
+  pintar();
+}
+
+/* -------------------------------- API -------------------------------- */
+class ApiError extends Error {
+  constructor(status, codigo, mensagem, detalhes){
+    super(mensagem); this.status = status; this.codigo = codigo; this.detalhes = detalhes || null;
+  }
+}
+function baseAPI(){ return (localStorage.getItem(CHAVES.api) || API_PADRAO).replace(/\/$/,''); }
+
+async function api(caminho, { method='GET', body, publico=false } = {}){
+  const token = localStorage.getItem(CHAVES.token);
+  let resp;
+  try{
+    resp = await fetch(baseAPI()+caminho, {
+      method,
+      headers: { 'Content-Type':'application/json', ...(token ? { Authorization:'Bearer '+token } : {}) },
+      body: body !== undefined ? JSON.stringify(body) : undefined
+    });
+  } catch(e){
+    throw new ApiError(0,'sem_conexao','Não consegui falar com o servidor. Confira se a API está no ar.');
+  }
+
+  let json = null;
+  try { json = await resp.json(); } catch { /* resposta sem corpo */ }
+
+  if(!resp.ok){
+    if(resp.status === 401 && !publico){
+      sair('Sua sessão expirou. Entre novamente.');
+    }
+    throw new ApiError(resp.status, json?.erro || 'erro', json?.mensagem || 'Erro inesperado no servidor.', json?.detalhes);
+  }
+  return json;
+}
+
+/* ---------------------------- carregamento ---------------------------- */
+const carregadores = {
+  painel: () => api('/api/painel?data='+encodeURIComponent(estado.data)),
+  agenda: () => api('/api/agenda?data='+encodeURIComponent(estado.data)),
+  clientes: () => api('/api/clientes?q='+encodeURIComponent(estado.busca)),
+  pagamentos: () => api('/api/pagamentos?status='+encodeURIComponent(estado.pagFiltro)),
+  lembretes: async () => {
+    const [fila, enviados] = await Promise.all([
+      api('/api/lembretes?status=fila'),
+      api('/api/lembretes?status=enviado')
+    ]);
+    return { fila, enviados };
+  },
+  config: async () => {
+    const a = await api('/api/agenda?data='+encodeURIComponent(estado.data));
+    return { agenda: a };
+  }
+};
+
+let sequencia = 0;
+async function carregar(){
+  if(!estado.sessao) return;
+  const minha = ++sequencia;
+  estado.carregando = true; estado.erro = null;
+  pintar();
+  try{
+    const dados = await carregadores[estado.tab]();
+    if(minha !== sequencia) return; // resposta velha, descarta
+    estado.dados = dados;
+  }catch(e){
+    if(minha !== sequencia) return;
+    if(e.status === 401) return; // sair() já trocou a tela
+    estado.erro = e; estado.dados = null;
+  }finally{
+    if(minha === sequencia){ estado.carregando = false; pintar(); }
+  }
+}
+
+/* ------------------------------ pintar ------------------------------ */
+function pintar(){
+  document.getElementById('app').innerHTML = estado.sessao ? telaApp() : telaLogin();
+  const ativa = document.querySelector('nav .on');
+  if(ativa && typeof ativa.scrollIntoView === 'function'){
+    ativa.scrollIntoView({ inline:'center', block:'nearest' });
+  }
+}
+
+function telaLogin(){
+  const base = localStorage.getItem(CHAVES.api) || API_PADRAO;
+  return `
+  <div class="login">
+    <div class="logo">✂</div>
+    <h1>BarberJF</h1>
+    <p class="lead">Agenda, WhatsApp e caixa da sua barbearia num lugar só.</p>
+    ${estado.aviso ? `<div class="alert warn" id="aviso-login">${esc(estado.aviso)}</div>` : ''}
+    <div class="card">
+      <form id="form-login" autocomplete="on">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" inputmode="email" autocomplete="username" placeholder="voce@barbearia.com" required>
+        <label for="senha">Senha</label>
+        <input id="senha" name="senha" type="password" autocomplete="current-password" placeholder="••••••••" required>
+        <div id="erro-login"></div>
+        <div style="margin-top:16px">
+          <button class="primary" type="submit" style="width:100%;justify-content:center;padding:11px" id="btn-entrar">Entrar</button>
+        </div>
+      </form>
+      <details>
+        <summary>Servidor da API</summary>
+        <label for="api">Endereço (deixe vazio se o site é servido pela própria API)</label>
+        <input id="api" value="${esc(base)}" placeholder="http://localhost:3000">
+      </details>
+    </div>
+    <p class="help" style="text-align:center;margin-top:14px">Esqueceu a senha? Peça ao dono da barbearia para redefinir.</p>
+  </div>`;
+}
+
+function telaApp(){
+  const s = estado.sessao;
+  const hoje = new Date();
+  const diaSem = ['dom','seg','ter','qua','qui','sex','sáb'][hoje.getDay()];
+  return `
+  <header class="top">
+    <div class="brand"><span class="logo">✂</span><div>
+      <strong>${esc(s.barbearia.nome)}</strong><small>Juiz de Fora · MG</small>
+    </div></div>
+    <span class="pill">${diaSem}, ${pad(hoje.getDate())}/${pad(hoje.getMonth()+1)}</span>
+  </header>
+  <nav>${TABS.map(([id,lb]) => `<button data-act="tab" data-id="${id}" class="${estado.tab===id?'on':''}">${lb}</button>`).join('')}</nav>
+  <main>${corpo()}</main>`;
+}
+
+function corpo(){
+  if(estado.erro) return blocoErro(estado.erro);
+  if(estado.carregando && !estado.dados) return esqueleto();
+  switch(estado.tab){
+    case 'painel': return vistaPainel(estado.dados);
+    case 'agenda': return vistaAgenda(estado.dados);
+    case 'clientes': return vistaClientes(estado.dados);
+    case 'pagamentos': return vistaPagamentos(estado.dados);
+    case 'lembretes': return vistaLembretes(estado.dados);
+    case 'config': return vistaConfig(estado.dados);
+    default: return '';
+  }
+}
+
+function esqueleto(){
+  return `<div class="card" style="margin-top:0">
+    <div class="sk" style="width:40%"></div><div class="sk" style="width:80%"></div>
+    <div class="sk" style="width:65%"></div><div class="sk" style="width:72%"></div>
+  </div><div class="card"><div class="sk" style="width:30%"></div><div class="sk"></div><div class="sk" style="width:50%"></div></div>`;
+}
+
+function blocoErro(e){
+  const semConexao = e.status === 0;
+  return `<div class="card" style="margin-top:0">
+    <h2>${semConexao ? 'Sem conexão com o servidor' : 'Não consegui carregar'}</h2>
+    <div class="alert err">${esc(e.message)}</div>
+    ${semConexao ? `<p class="help">A API responde em <b>${esc(baseAPI()||location.origin)}</b>. Se ela está em outro endereço, abra “Servidor da API” na tela de login.</p>` : ''}
+    <div class="btnrow"><button class="primary" data-act="recarregar">Tentar de novo</button>
+    <button data-act="sair">Sair</button></div>
+  </div>`;
+}
+
+/* ------------------------------- PAINEL ------------------------------- */
+function vistaPainel(d){
+  if(!d) return esqueleto();
+  const h = d.hoje || {};
+  const proximos = d.proximos || [];
+  const at = d.atencao || {};
+  const cobrancas = at.cobrancas || [];
+
+  let s = `<div class="grid">
+    ${kpi('Hoje', (h.agendamentos||0)+' hor.', 'agendados')}
+    ${kpi('Confirmados', (h.confirmados||0)+' de '+(h.agendamentos||0), 'no WhatsApp')}
+    ${kpi('Recebido hoje', brl(h.recebido_centavos), 'no caixa')}
+    ${kpi('A receber', brl(h.a_receber_centavos), (h.pendentes||0)+' em aberto'+(h.faltas?` · ${h.faltas} falta(s)`:''))}
+  </div>`;
+
+  s += `<div class="card"><h2>Próximos de hoje</h2>`;
+  s += proximos.length ? proximos.map(a => {
+    const motivo = a.status === 'agendado' ? `<button class="wa" data-act="wa-conf" data-id="${a.id}">Confirmar</button>`
+      : a.status === 'confirmado' ? `<button data-act="chegou" data-id="${a.id}">Chegou</button>` : '';
+    return `<div class="row"><span class="time">${esc(a.hora)}</span>
+      <div class="who"><b>${esc(a.cliente.nome)}</b>
+      <small>${esc(a.servico.nome)} · ${esc(a.barbeiro?.nome || 'sem barbeiro')} · ${brl(a.preco_centavos)}</small></div>
+      <div class="acts"><span class="tag t-${a.status}">${ROTULO[a.status]||a.status}</span>
+      ${a.pago ? '<span class="tag t-pago">pago</span>' : ''}
+      ${motivo}</div></div>`;
+  }).join('') : `<div class="empty">Nada mais hoje. Bom descanso ✂</div>`;
+  s += `<div class="btnrow" style="margin-top:10px"><button class="primary" data-act="novo">+ Novo agendamento</button></div></div>`;
+
+  s += `<div class="card"><h2>Precisa de atenção</h2>`;
+  s += `<div class="row"><div class="who"><b>${at.amanha_sem_confirmacao||0} confirmação(ões) para amanhã</b>
+      <small>${at.amanha_total||0} horário(s) amanhã no total</small></div>
+      ${at.amanha_sem_confirmacao ? `<button class="primary" data-act="tab" data-id="lembretes">Enviar lembretes</button>`
+        : `<span class="tag t-confirmado">em dia</span>`}</div>`;
+  s += `<div class="row"><div class="who"><b>${h.pendentes||0} cliente(s) sem pagar</b>
+      <small>Total ${brl(h.a_receber_centavos)}</small></div>
+      ${h.pendentes ? `<button data-act="tab" data-id="pagamentos">Cobrar</button>` : `<span class="tag t-confirmado">em dia</span>`}</div>`;
+  if(cobrancas.length){
+    s += `<div style="margin-top:8px" class="help">Últimos atendimentos sem pagamento:</div>`;
+    s += cobrancas.map(c => `<div class="row"><div class="who"><small>${esc(c.cliente)} · ${esc(dBR(c.data))} · ${brl(c.preco_centavos)}</small></div>
+      <button class="primary" data-act="receber" data-id="${esc(c.id)}">Receber</button></div>`).join('');
+  }
+  s += `</div>`;
+  return s;
+}
+function kpi(l,v,s){ return `<div class="kpi"><span>${l}</span><b>${v}</b><span>${s}</span></div>`; }
+
+/* ------------------------------- AGENDA ------------------------------- */
+function vistaAgenda(d){
+  if(!d) return esqueleto();
+  const itens = d.itens || [];
+  const livres = d.livres || {};
+  const totalLivres = Object.values(livres).reduce((n,l) => n+(l?.length||0), 0);
+
+  let s = `<div class="card" style="margin-top:0">
+    <div class="datenav">
+      <button data-act="dia" data-id="-1" aria-label="dia anterior">‹</button>
+      <div class="d"><span>${dLong(estado.data)}</span>
+        <small>${estado.data === hojeLocal() ? 'hoje' : itens.length+' agendamento(s)'}</small></div>
+      <button data-act="dia" data-id="1" aria-label="próximo dia">›</button>
+    </div>
+    <div class="btnrow">
+      <button class="primary" data-act="novo">+ Agendar</button>
+      ${estado.data !== hojeLocal() ? '<button data-act="hoje">Ir para hoje</button>' : ''}
+      <span class="tag t-confirmado" style="align-self:center">${totalLivres} encaixe(s) livre(s)</span>
+    </div>
+  </div>`;
+
+  s += `<div class="card"><h2>${itens.length} horário(s)</h2>`;
+  s += itens.length ? itens.map(a => {
+    const acoes = [
+      a.status === 'agendado' ? `<button class="wa" data-act="wa-conf" data-id="${a.id}">WhatsApp</button>
+        <button data-act="confirmar" data-id="${a.id}">Confirmado</button>` : '',
+      a.status === 'confirmado' ? `<button data-act="chegou" data-id="${a.id}">Atendeu</button>
+        <button data-act="faltou" data-id="${a.id}">Faltou</button>` : '',
+      a.status === 'atendido' && !a.pago ? `<button class="primary" data-act="receber" data-id="${a.id}">Receber</button>` : '',
+      `<button class="ghost" data-act="detalhe" data-id="${a.id}">⋯</button>`
+    ].join('');
+    const pagTag = a.pago ? '<span class="tag t-pago">pago</span>'
+      : a.status === 'atendido' ? '<span class="tag t-pendente">a receber</span>' : '';
+    return `<div class="row"><span class="time">${esc(a.hora)}</span>
+      <div class="who"><b>${esc(a.cliente.nome)}</b>
+        <small>${esc(a.servico.nome)} · ${esc(a.barbeiro?.nome || 'sem barbeiro')} · ${brl(a.preco_centavos)} · ${esc(foneFmt(a.cliente.telefone))}</small></div>
+      <div class="acts"><span class="tag t-${a.status}">${ROTULO[a.status]||a.status}</span>${pagTag}${acoes}</div></div>`;
+  }).join('') : `<div class="empty">Nenhum horário neste dia.<br>Use “+ Agendar” para o próximo cliente.</div>`;
+  s += `</div>`;
+  return s;
+}
+
+/* ------------------------------ CLIENTES ------------------------------ */
+function vistaClientes(d){
+  const lista = d?.clientes || [];
+  return `<div class="card" style="margin-top:0">
+    <div class="srch"><input id="busca" type="search" placeholder="Buscar por nome ou telefone" value="${esc(estado.busca)}" data-act="busca"></div>
+    <div class="btnrow"><button class="primary" data-act="novo-cliente">+ Novo cliente</button>
+      <span class="tag t-confirmado" style="align-self:center">${lista.length} cliente(s)</span></div>
+  </div>
+  <div class="card"><h2>Cadastro</h2><div id="lista-clientes">${linhasClientes(lista)}</div></div>`;
+}
+
+function linhasClientes(lista){
+  if(!lista.length) return `<div class="empty">Nenhum cliente encontrado.</div>`;
+  return lista.map(c => `<div class="row">
+    <div class="who"><b>${esc(c.nome)}</b>
+      <small>${esc(foneFmt(c.telefone))} · ${c.visitas||0} visita(s) · último ${c.ultimo_atendimento ? esc(dBR(c.ultimo_atendimento)) : '—'} · ${brl(c.total_pago_centavos)} pago</small>
+      ${c.em_aberto_centavos ? `<small style="color:#b45309">${brl(c.em_aberto_centavos)} em aberto</small>` : ''}
+      ${c.obs ? `<small style="color:#8a8f98">${esc(c.obs)}</small>` : ''}
+    </div>
+    <div class="btnrow">
+      <button class="primary" data-act="agendar-cliente" data-id="${c.id}">Agendar</button>
+      <button class="wa" data-act="wa-cliente" data-id="${c.id}">WhatsApp</button>
+      <button class="ghost" data-act="edit-cliente" data-id="${c.id}">Editar</button>
+    </div></div>`).join('');
+}
+
+async function buscarClientes(){
+  const alvo = document.getElementById('lista-clientes');
+  if(!alvo) return;
+  alvo.innerHTML = `<div class="sk" style="width:60%"></div><div class="sk" style="width:80%"></div>`;
+  try{
+    const d = await api('/api/clientes?q='+encodeURIComponent(estado.busca));
+    if(document.getElementById('lista-clientes')) alvo.innerHTML = linhasClientes(d.clientes || []);
+  }catch(e){
+    if(e.status === 401) return;
+    alvo.innerHTML = `<div class="alert err">${esc(e.message)}</div>`;
+  }
+}
+
+/* ----------------------------- PAGAMENTOS ----------------------------- */
+function vistaPagamentos(d){
+  if(!d) return esqueleto();
+  const t = d.totais || {};
+  const lista = d.pagamentos || [];
+  let s = `<div class="grid" style="margin-bottom:0">
+    ${kpi('A receber', brl(t.pendente_centavos), (t.pendente_qtd||0)+' atendimento(s)')}
+    ${kpi('Recebido hoje', brl(t.recebido_hoje_centavos), 'no caixa')}
+  </div>
+  <div class="card"><div class="btnrow" style="margin-bottom:6px">
+    <button class="${estado.pagFiltro==='pendente'?'primary':''}" data-act="pagfiltro" data-id="pendente">Pendentes</button>
+    <button class="${estado.pagFiltro==='pago'?'primary':''}" data-act="pagfiltro" data-id="pago">Pagos</button>
+  </div>`;
+
+  s += lista.length ? lista.map(p => `<div class="row">
+    <div class="who"><b>${esc(p.cliente.nome)} · ${brl(p.valor_centavos)}</b>
+      <small>${esc(p.servico)} · ${esc(dBR(p.data))} às ${esc(p.hora)}${p.status==='pago' ? ` · ${esc(p.forma||'')}` : ''}</small></div>
+    <div class="acts">${p.status === 'pago'
+      ? `<span class="tag t-pago">pago</span>`
+      : `<button class="primary" data-act="receber" data-id="${p.agendamento_id}">Receber</button>
+         <a class="btn wa" href="${p.wa_link}" target="_blank" rel="noopener">Cobrar</a>`}</div>
+    </div>`).join('') : `<div class="empty">${estado.pagFiltro==='pendente' ? 'Nada pendente. 👌' : 'Nenhum pagamento ainda.'}</div>`;
+  s += `</div>`;
+  return s;
+}
+
+/* ------------------------------ LEMBRETES ------------------------------ */
+function vistaLembretes(d){
+  if(!d) return esqueleto();
+  const fila = d.fila?.lembretes || [];
+  const enviados = d.enviados?.lembretes || [];
+  const r = d.fila?.resumo || {};
+  const auto = d.fila?.whatsapp?.automatico;
+  const TIPO = { confirmacao:'Confirmação (D-1)', lembrete_dia:'Lembrete do dia', cobranca:'Cobrança (D+1)' };
+
+  let s = `<div class="card" style="margin-top:0"><h2>Fila de hoje</h2>
+    <div class="row" style="padding-top:0"><div class="who"><b>${r.fila||0} para enviar · ${r.enviados_hoje||0} enviado(s) hoje</b>
+      <small>${auto ? 'Envios automáticos pela API do WhatsApp' : 'Modo manual: o botão abre o WhatsApp com o texto pronto'}</small></div>
+      <span class="tag ${auto?'t-confirmado':'t-pendente'}">${auto?'automático':'manual'}</span></div>
+    ${r.erros ? `<div class="alert err">${r.erros} envio(s) falharam. Veja o histórico abaixo.</div>` : ''}
+  </div>`;
+
+  s += `<div class="card"><h2>Para enviar</h2>`;
+  s += fila.length ? fila.map(l => `<div class="row" style="align-items:flex-start">
+      <div class="who"><b>${esc(l.cliente.nome)} · ${TIPO[l.tipo]||l.tipo}</b>
+        <small>${esc(foneFmt(l.cliente.telefone))}${l.agendamento ? ' · '+esc(dBR(dataLocal(l.agendamento.inicio)))+' às '+esc(horaLocal(l.agendamento.inicio))+' · '+esc(l.agendamento.servico||'') : ''}</small>
+        ${l.atrasado ? '<span class="tag t-pendente" style="margin-top:4px;display:inline-block">atrasado</span>' : ''}
+        <div class="msg">${esc(l.corpo)}</div></div>
+      <div class="btnrow">
+        <button class="primary" data-act="enviar-lembrete" data-id="${l.id}">${auto?'Enviar agora':'Abrir WhatsApp'}</button>
+        <a class="btn ghost" href="${l.wa_link}" target="_blank" rel="noopener">Só abrir</a>
+      </div></div>`).join('') : `<div class="empty">Fila zerada. Nenhum lembrete pendente.</div>`;
+  s += `</div>`;
+
+  if(enviados.length){
+    s += `<div class="card"><h2>Enviados (${enviados.length})</h2>` + enviados.slice(0,12).map(l =>
+      `<div class="row"><div class="who"><small>${esc(dBR(dataLocal(l.enviado_em)))} · ${esc(l.cliente.nome)} · ${TIPO[l.tipo]||l.tipo}${l.erro==='manual'?' · manual':''}</small></div>
+       <span class="tag t-pago">enviado</span></div>`).join('') + `</div>`;
+  }
+  return s;
+}
+
+/* -------------------------------- CONFIG -------------------------------- */
+function vistaConfig(d){
+  if(!d) return esqueleto();
+  const b = estado.sessao.barbearia;
+  const ag = d.agenda || {};
+  const servicos = ag.servicos || [];
+  const barbeiros = ag.barbeiros || [];
+  return `<div class="card" style="margin-top:0"><h2>Sua barbearia</h2>
+    <div class="row"><div class="who"><b>${esc(b.nome)}</b><small>${esc(b.slug||'')}</small></div></div>
+    <div class="row"><div class="who"><b>WhatsApp</b><small>${esc(foneFmt(b.whatsapp))}</small></div></div>
+    <div class="row"><div class="who"><b>Pix</b><small>${esc(b.pix_key || 'não cadastrado')}</small></div></div>
+    <p class="help" style="margin:10px 0 0">Editar nome, WhatsApp e Pix: próxima versão (hoje é direto na tabela <b>barbershops</b>).</p>
+  </div>
+  <div class="card"><h2>Serviços</h2>
+    ${servicos.map(s => `<div class="row"><div class="who"><b>${esc(s.nome)}</b><small>${s.duracao_min} min</small></div><b>${brl(s.preco_centavos)}</b></div>`).join('') || '<div class="empty">Nenhum serviço cadastrado.</div>'}
+  </div>
+  <div class="card"><h2>Barbeiros</h2>
+    ${barbeiros.map(x => `<div class="row"><div class="who"><b>${esc(x.nome)}</b></div></div>`).join('') || '<div class="empty">Nenhum barbeiro ativo.</div>'}
+  </div>
+  <div class="card"><h2>Sessão</h2>
+    <div class="row"><div class="who"><b>${esc(estado.sessao.usuario.nome)}</b>
+      <small>${esc(estado.sessao.usuario.email)} · ${esc(estado.sessao.usuario.papel)} · expira ${esc(dBR((estado.sessao.expira_em||'').slice(0,10)))}</small></div>
+      <button class="danger" data-act="sair">Sair</button></div>
+    <p class="help" style="margin:10px 0 0">API: ${esc(baseAPI() || location.origin)}</p>
+  </div>`;
+}
+
+/* --------------------------- modal genérico --------------------------- */
+function abrirModal(html){ document.getElementById('sheet').innerHTML = html; document.getElementById('modal').hidden = false; }
+function fecharModal(){ document.getElementById('modal').hidden = true; }
+function modalAberto(){ return !document.getElementById('modal').hidden; }
+
+/* Novo agendamento: catálogo vem da API e os horários livres também. */
+async function abrirNovo(pre = {}){
+  abrirModal(`<h3>Novo agendamento</h3><p class="sub">Carregando horários…</p><div class="sk"></div><div class="sk"></div>`);
+  let cat, clientes;
+  let data0 = pre.data || estado.data;
+  try{
+    const [a, c] = await Promise.all([
+      api('/api/agenda?data='+encodeURIComponent(data0)+'&duracao=30'),
+      api('/api/clientes?limite=300')
+    ]);
+    cat = a; clientes = c.clientes || [];
+    // fim do dia: se hoje não sobrou encaixe, já abre em amanhã
+    const temEncaixe = Object.values(cat.livres || {}).some(l => Array.isArray(l) && l.length);
+    if(!temEncaixe && data0 === hojeLocal()){
+      data0 = addDias(data0, 1);
+      cat = await api('/api/agenda?data='+encodeURIComponent(data0)+'&duracao=30');
+    }
+  }catch(e){
+    if(e.status === 401) return;
+    fecharModal(); toast(e.message); return;
+  }
+
+  const servicos = cat.servicos || [];
+  const barbeiros = cat.barbeiros || [];
+  const hoje = hojeLocal();
+  estado._servicos = servicos;
+
+  const opcoesCliente = clientes.slice().sort((a,b)=>a.nome.localeCompare(b.nome))
+    .map(c => `<option value="${c.id}"${pre.clienteId===c.id?' selected':''}>${esc(c.nome)} · ${esc(foneFmt(c.telefone))}</option>`).join('');
+
+  abrirModal(`
+    <h3>Novo agendamento</h3><p class="sub">Cliente, serviço, horário. 20 segundos.</p>
+    <form id="form-ag" novalidate>
+      <label for="ag-cliente">Cliente</label>
+      <select id="ag-cliente" name="clienteId">
+        ${opcoesCliente}
+        <option value="_novo">+ Cadastrar novo cliente</option>
+      </select>
+      <div id="bloco-novo" hidden>
+        <div class="field2">
+          <div><label for="ag-nome">Nome</label><input id="ag-nome" name="nome" placeholder="Nome do cliente"></div>
+          <div><label for="ag-fone">WhatsApp</label><input id="ag-fone" name="telefone" inputmode="tel" placeholder="32 99999-9999"></div>
+        </div>
+      </div>
+      <div class="field2">
+        <div><label for="ag-servico">Serviço</label>
+          <select id="ag-servico" name="servicoId">${servicos.map(s => `<option value="${s.id}">${esc(s.nome)} — ${brl(s.preco_centavos)}</option>`).join('')}</select></div>
+        <div><label for="ag-barbeiro">Barbeiro</label>
+          <select id="ag-barbeiro" name="barbeiroId">${barbeiros.map(b => `<option value="${b.id}">${esc(b.nome)}</option>`).join('')}</select></div>
+      </div>
+      <div class="field2">
+        <div><label for="ag-data">Data</label><input id="ag-data" name="data" type="date" value="${data0}" min="${hoje}"></div>
+        <div><label for="ag-hora">Hora</label><input id="ag-hora" name="hora" type="time" step="900" value="${esc(pre.hora||'')}"></div>
+      </div>
+      <label>Horários livres</label>
+      <div class="chips" id="chips"><span class="help">Escolha serviço, barbeiro e data…</span></div>
+      <div id="erro-ag"></div>
+      <div style="margin-top:16px" class="btnrow">
+        <button class="primary" type="submit" id="btn-agendar">Salvar e agendar</button>
+        <button type="button" data-act="fechar-modal">Cancelar</button>
+      </div>
+    </form>`);
+
+  const form = document.getElementById('form-ag');
+  form.addEventListener('change', (ev) => {
+    if(ev.target.name === 'clienteId') document.getElementById('bloco-novo').hidden = ev.target.value !== '_novo';
+    atualizarLivres();
+  });
+  atualizarLivres();
+}
+
+async function atualizarLivres(){
+  const form = document.getElementById('form-ag');
+  const chips = document.getElementById('chips');
+  if(!form || !chips) return;
+
+  const data = form.elements.data.value;
+  const barbeiroId = form.elements.barbeiroId.value;
+  const servicoId = form.elements.servicoId.value;
+  if(!data || !servicoId) return;
+
+  const dur = (estado._servicos || []).find(s => s.id === servicoId)?.duracao_min || 30;
+  chips.innerHTML = `<span class="help">Buscando horários…</span>`;
+  try{
+    const d = await api('/api/agenda?data='+encodeURIComponent(data)+'&duracao='+dur);
+    if(!document.getElementById('chips')) return;
+    const livres = (d.livres && d.livres[barbeiroId]) || [];
+    chips.innerHTML = livres.length
+      ? livres.map(h => `<button type="button" class="chip ${form.elements.hora.value===h?'on':''}" data-act="chip" data-id="${h}">${h}</button>`).join('')
+      : `<span class="help">Sem horário livre nesse dia para este barbeiro.</span>`;
+  }catch(e){
+    if(e.status === 401) return;
+    chips.innerHTML = `<span class="help">${esc(e.message)}</span>`;
+  }
+}
+
+function modalReceber(agendamentoId, resumo){
+  abrirModal(`<h3>Receber pagamento</h3><p class="sub">${esc(resumo||'')}</p>
+    <div class="chips" style="gap:8px">
+      ${['Pix','Dinheiro','Cartão'].map(f => `<button type="button" class="chip" style="padding:12px 18px;font-size:14px" data-act="pagou" data-id="${agendamentoId}|${f}">${f}</button>`).join('')}
+    </div>
+    <div id="erro-pagar"></div>
+    <div class="btnrow" style="margin-top:14px"><button data-act="fechar-modal">Cancelar</button></div>`);
+}
+
+function modalCliente(c){
+  abrirModal(`<h3>${c?'Editar cliente':'Novo cliente'}</h3>
+    <form id="form-cli" novalidate>
+      <input type="hidden" name="id" value="${c?esc(c.id):''}">
+      <label for="cli-nome">Nome</label><input id="cli-nome" name="nome" value="${esc(c?c.nome:'')}" required>
+      <label for="cli-fone">WhatsApp</label><input id="cli-fone" name="telefone" value="${esc(c?foneFmt(c.telefone):'')}" inputmode="tel" placeholder="32 99999-9999" required>
+      <label for="cli-obs">Observação (opcional)</label><textarea id="cli-obs" name="obs" rows="2">${esc(c?.obs||'')}</textarea>
+      <div id="erro-cli"></div>
+      <div style="margin-top:16px" class="btnrow">
+        <button class="primary" type="submit">Salvar</button>
+        <button type="button" data-act="fechar-modal">Cancelar</button>
+      </div>
+    </form>`);
+}
+
+function modalDetalhe(ag, whats){
+  abrirModal(`<h3>${esc(ag.cliente.nome)}</h3>
+    <p class="sub">${esc(ag.servico.nome)} · ${esc(dLong(ag.data))} às ${esc(ag.hora)} · ${esc(ag.barbeiro?.nome||'sem barbeiro')} · ${brl(ag.preco_centavos)}</p>
+    <div class="msg">${esc(ag.obs || ag.cliente.obs || 'Sem observações.')}</div>
+    <div class="row"><div class="who"><small>Status</small><b>${ROTULO[ag.status]||ag.status} · ${ag.pago?'pago':'não pago'}</b></div></div>
+    <div class="btnrow" style="margin-top:12px">
+      <a class="btn wa" href="${whats}" target="_blank" rel="noopener">WhatsApp</a>
+      ${['agendado','confirmado'].includes(ag.status) ? `<button class="danger" data-act="cancelar-ag" data-id="${ag.id}">Cancelar horário</button>` : ''}
+      <button data-act="fechar-modal">Fechar</button>
+    </div>`);
+}
+
+/* ------------------------------- ações ------------------------------- */
+const acoes = {
+  tab: (id) => { estado.tab = id; estado.dados = null; estado.erro = null; carregar(); },
+  recarregar: () => carregar(),
+  sair: () => sair(''),
+  'fechar-modal': () => fecharModal(),
+  dia: (id) => { estado.data = addDias(estado.data, Number(id)); estado.dados = null; carregar(); },
+  hoje: () => { estado.data = hojeLocal(); estado.dados = null; carregar(); },
+
+  novo: () => abrirNovo(),
+  'novo-cliente': () => modalCliente(),
+  'edit-cliente': (id) => {
+    const c = (estado.dados?.clientes || []).find(x => x.id === id);
+    if(!c) return toast('Cliente não está na lista — busque de novo.');
+    modalCliente(c);
+  },
+  'agendar-cliente': (id) => {
+    const c = (estado.dados?.clientes || []).find(x => x.id === id);
+    abrirNovo({ clienteId:id, clienteNome:c?.nome, data:hojeLocal() });
+  },
+  'wa-cliente': (id) => {
+    const c = (estado.dados?.clientes || []).find(x => x.id === id);
+    if(c) window.open(wa(c.telefone, 'Olá '+c.nome+'! Aqui é '+estado.sessao.barbearia.nome+'. Quer marcar um horário? ✂'), '_blank');
+  },
+  'wa-conf': async (id) => {
+    const ag = (estado.dados?.itens || estado.dados?.proximos || []).find(x => x.id === id);
+    if(!ag) return;
+    const texto = 'Olá '+ag.cliente.nome+'! Aqui é '+estado.sessao.barbearia.nome+'. Seu '+ag.servico.nome+
+      ' está marcado para '+dBR(ag.data)+' às '+ag.hora+'. Confirma pra mim? Responda SIM 👍';
+    window.open(wa(ag.cliente.telefone, texto), '_blank');
+  },
+  confirmar: async (id) => { await mutar('/api/agendamentos/'+id, { status:'confirmado' }, 'Confirmado ✔'); },
+  chegou: async (id) => { await mutar('/api/agendamentos/'+id, { status:'atendido' }, 'Atendido — agora é só receber'); },
+  faltou: async (id) => { await mutar('/api/agendamentos/'+id, { status:'faltou' }, 'Marcado como falta'); },
+
+  receber: (id) => {
+    const ag = (estado.dados?.itens || estado.dados?.proximos || []).find(x => x.id === id);
+    const p = (estado.dados?.pagamentos || []).find(x => x.agendamento_id === id);
+    const c = (estado.dados?.atencao?.cobrancas || []).find(x => x.id === id);
+    const resumo = ag ? ag.cliente.nome+' · '+brl(ag.preco_centavos)
+      : p ? p.cliente.nome+' · '+brl(p.valor_centavos)
+      : c ? c.cliente+' · '+brl(c.preco_centavos) : '';
+    modalReceber(id, resumo);
+  },
+  pagou: async (combo) => {
+    const [id, forma] = combo.split('|');
+    const mapa = { 'Pix':'pix', 'Dinheiro':'dinheiro', 'Cartão':'cartao' };
+    const box = document.getElementById('erro-pagar');
+    try{
+      await api('/api/pagamentos/'+id+'/receber', { method:'POST', body:{ forma: mapa[forma] || 'outro' } });
+      fecharModal(); toast('Recebido em '+forma+' ✔');
+      await carregar();
+    }catch(e){
+      if(e.status === 401) return;
+      if(box) box.innerHTML = `<div class="alert err">${esc(e.message)}</div>`;
+      else toast(e.message);
+    }
+  },
+  pagfiltro: (id) => { estado.pagFiltro = id; estado.dados = null; carregar(); },
+  detalhe: (id) => {
+    const ag = (estado.dados?.itens || []).find(x => x.id === id);
+    if(!ag) return;
+    const texto = 'Olá '+ag.cliente.nome+'! Aqui é '+estado.sessao.barbearia.nome+'. Sobre seu '+ag.servico.nome+
+      ' de '+dBR(ag.data)+' às '+ag.hora+':';
+    modalDetalhe(ag, wa(ag.cliente.telefone, texto));
+  },
+  'cancelar-ag': async (id) => {
+    try{
+      await api('/api/agendamentos/'+id, { method:'PATCH', body:{ status:'cancelado' } });
+      fecharModal(); toast('Horário cancelado'); await carregar();
+    }catch(e){ if(e.status!==401) toast(e.message); }
+  },
+  'enviar-lembrete': async (id) => {
+    const l = (estado.dados?.fila?.lembretes || []).find(x => x.id === id);
+    try{
+      const r = await api('/api/lembretes/'+id+'/enviar', { method:'POST', body:{ marcar_enviado:true } });
+      if(r.wa_link) window.open(r.wa_link, '_blank');
+      toast(r.modo === 'api' ? 'Enviado pela API do WhatsApp ✔' : 'Abrindo WhatsApp — marque como enviado');
+      await carregar();
+    }catch(e){
+      if(e.status === 401) return;
+      toast(e.message);
+      await carregar();
+    }
+  },
+  chip: (hora) => {
+    const form = document.getElementById('form-ag');
+    if(!form) return;
+    form.elements.hora.value = hora;
+    document.querySelectorAll('#chips .chip').forEach(c => c.classList.toggle('on', c.dataset.id === hora));
+  }
+};
+
+async function mutar(caminho, body, sucesso){
+  try{
+    await api(caminho, { method:'PATCH', body });
+    toast(sucesso);
+    await carregar();
+  }catch(e){
+    if(e.status === 401) return;
+    toast(e.message);
+    await carregar();
+  }
+}
+
+/* --------------------------- eventos globais --------------------------- */
+document.addEventListener('click', (ev) => {
+  const el = ev.target.closest('[data-act]');
+  if(!el) return;
+  const act = el.dataset.act;
+  if(act === 'busca') return; // input, tratado abaixo
+  const fn = acoes[act];
+  if(fn){ ev.preventDefault(); fn(el.dataset.id); }
+});
+
+document.addEventListener('input', (ev) => {
+  const el = ev.target;
+  if(el.dataset.act === 'busca'){
+    estado.busca = el.value;
+    clearTimeout(window._bt);
+    window._bt = setTimeout(buscarClientes, 350);
+  }
+});
+
+document.addEventListener('submit', async (ev) => {
+  const form = ev.target;
+
+  /* ---- login ---- */
+  if(form.id === 'form-login'){
+    ev.preventDefault();
+    const btn = document.getElementById('btn-entrar');
+    const box = document.getElementById('erro-login');
+    const apiBase = document.getElementById('api')?.value?.trim() || '';
+    if(apiBase) localStorage.setItem(CHAVES.api, apiBase.replace(/\/$/,''));
+    else localStorage.removeItem(CHAVES.api);
+
+    btn.disabled = true; btn.textContent = 'Entrando…'; box.innerHTML = '';
+    try{
+      const r = await api('/api/login', { method:'POST', publico:true,
+        body:{ email: form.elements.email.value.trim(), senha: form.elements.senha.value } });
+      guardarSessao(r);
+      estado.aviso = ''; estado.tab = 'painel'; estado.data = hojeLocal(); estado.dados = null;
+      pintar(); carregar();
+      toast('Bem-vindo, '+r.usuario.nome.split(' ')[0]+'!');
+    }catch(e){
+      box.innerHTML = `<div class="alert err">${esc(e.status===401 ? 'Email ou senha incorretos.' : e.message)}</div>`;
+      btn.disabled = false; btn.textContent = 'Entrar';
+      const senhaEl = form.elements.senha; senhaEl.focus(); senhaEl.select();
+    }
+    return;
+  }
+
+  /* ---- novo agendamento ---- */
+  if(form.id === 'form-ag'){
+    ev.preventDefault();
+    const box = document.getElementById('erro-ag');
+    const btn = document.getElementById('btn-agendar');
+    const clienteId = form.elements.clienteId.value;
+    const body = {
+      servicoId: form.elements.servicoId.value,
+      barbeiroId: form.elements.barbeiroId.value || undefined,
+      data: form.elements.data.value,
+      hora: form.elements.hora.value
+    };
+    if(!body.data || !body.hora){ box.innerHTML = `<div class="alert err">Escolha data e hora.</div>`; return; }
+    if(clienteId === '_novo'){
+      body.nome = form.elements.nome.value.trim();
+      body.telefone = form.elements.telefone.value.trim();
+      if(!body.nome || !body.telefone){ box.innerHTML = `<div class="alert err">Informe nome e WhatsApp do cliente.</div>`; return; }
+    } else if(clienteId){
+      body.clienteId = clienteId;
+    } else {
+      box.innerHTML = `<div class="alert err">Escolha um cliente.</div>`; return;
+    }
+
+    btn.disabled = true; btn.textContent = 'Salvando…'; box.innerHTML = '';
+    try{
+      const r = await api('/api/agendamentos', { method:'POST', body });
+      fecharModal();
+      estado.data = r.agendamento.data; estado.tab = 'agenda'; estado.dados = null;
+      await carregar();
+      toast('Agendado ✔ '+dBR(r.agendamento.data)+' às '+r.agendamento.hora);
+    }catch(e){
+      if(e.status === 401) return;
+      btn.disabled = false; btn.textContent = 'Salvar e agendar';
+      if(e.status === 409 && e.codigo === 'horario_ocupado'){
+        box.innerHTML = `<div class="alert err"><b>Esse horário acabou de ser ocupado.</b><br>Escolha outro nas opções acima — a lista foi atualizada.</div>`;
+        form.elements.hora.value = '';
+        await atualizarLivres();
+      } else if(e.status === 409){
+        box.innerHTML = `<div class="alert err">${esc(e.message)}</div>`;
+      } else {
+        box.innerHTML = `<div class="alert err">${esc(e.message)}</div>`;
+      }
+    }
+    return;
+  }
+
+  /* ---- cliente ---- */
+  if(form.id === 'form-cli'){
+    ev.preventDefault();
+    const box = document.getElementById('erro-cli');
+    const id = form.elements.id.value;
+    const body = { nome: form.elements.nome.value.trim(), telefone: form.elements.telefone.value, obs: form.elements.obs.value.trim() };
+    if(!body.nome || !body.telefone){ box.innerHTML = `<div class="alert err">Nome e WhatsApp são obrigatórios.</div>`; return; }
+    try{
+      await api(id ? '/api/clientes/'+id : '/api/clientes', { method: id ? 'PATCH' : 'POST', body });
+      fecharModal(); toast('Cliente salvo ✔');
+      estado.dados = null; await carregar();
+    }catch(e){
+      if(e.status === 401) return;
+      box.innerHTML = `<div class="alert err">${esc(e.status===409 ? 'Já existe um cliente com esse telefone.' : e.message)}</div>`;
+    }
+  }
+});
+
+document.getElementById('modal').addEventListener('click', (ev) => { if(ev.target.id === 'modal') fecharModal(); });
+
+/* ------------------------------ inicial ------------------------------ */
+if(!estado.sessao) pintar();
+else { pintar(); carregar(); }
+</script>
+</body>
+</html>
