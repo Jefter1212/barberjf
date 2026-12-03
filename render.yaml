@@ -1,0 +1,75 @@
+# Render Blueprint — BarberJF
+#
+# Como usar:
+#   1. suba este repositório no GitHub (com o render.yaml na raiz)
+#   2. Render → New + → Blueprint → escolha o repositório
+#   3. quando pedir, cole a DATABASE_URL do Neon (e os tokens do WhatsApp, se já tiver)
+#   4. Deploy. O Render roda as migrações? NÃO. O schema.sql é aplicado uma vez no Neon
+#      (ver DEPLOY.md, passo 2).
+#
+# Custos: `plan: free` funciona para testar, mas o serviço hiberna após ~15 min sem
+# acesso (o primeiro acesso depois disso leva ~30s). Para barbearia em produção use
+# `starter`. Cron job não existe no plano free.
+
+envVarGroups:
+  - name: barberjf-segredos
+    envVars:
+      - key: DATABASE_URL
+        sync: false # cole a connection string do Neon (com ?sslmode=require)
+      - key: WA_TOKEN
+        sync: false # WhatsApp Cloud API (deixe vazio para modo manual)
+      - key: WA_PHONE_ID
+        sync: false
+
+services:
+  # ---------------- API + front ----------------
+  - type: web
+    name: barberjf-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    plan: free # troque para starter quando entrar em produção
+    region: virginia # deixe na mesma região do banco Neon (ex.: virginia / ohio / frankfurt)
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - fromGroup: barberjf-segredos
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true # 256 bits aleatórios, gerados pelo Render
+      - key: JWT_DIAS
+        value: "30"
+      - key: PGSSL
+        value: "true"
+      - key: TZ_PADRAO
+        value: America/Sao_Paulo
+      - key: TZ_OFFSET
+        value: "-03:00"
+      - key: SERVE_FRONT
+        value: "true"
+      - key: WA_VERIFY_TOKEN
+        generateValue: true # copie do painel e cole na Meta (webhook)
+      - key: WA_VERSAO
+        value: v21.0
+
+  # ---------------- envio automático dos lembretes (opcional) ----------------
+  # Sem isso o sistema funciona: o botão da tela de Lembretes envia na hora.
+  # Se o seu plano não tiver cron, comente o bloco inteiro.
+  - type: cron
+    name: barberjf-lembretes
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    dockerCommand: node src/worker.js
+    schedule: "*/5 * * * *" # a cada 5 minutos (UTC)
+    plan: starter
+    region: virginia
+    envVars:
+      - fromGroup: barberjf-segredos
+      - key: PGSSL
+        value: "true"
+      - key: TZ_PADRAO
+        value: America/Sao_Paulo
+      - key: TZ_OFFSET
+        value: "-03:00"
