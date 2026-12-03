@@ -1,0 +1,20 @@
+# dependências
+node_modules/
+npm-debug.log*
+
+# segredos — nunca versionar
+.env
+.env.*
+!.env.example
+
+# mídia e material local (não vão para a imagem Docker)
+*.mp4
+*.png
+*.jpg
+*.jpeg
+*.webp
+
+# sistema
+.DS_Store
+Thumbs.db
+session.jsonl
