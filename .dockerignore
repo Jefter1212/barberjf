@@ -1,0 +1,27 @@
+# Contexto de build = raiz do repositório (render.yaml usa dockerContext: ".")
+# Só o necessário para a imagem entra; mídia e documentação ficam de fora.
+
+**/node_modules
+
+# segredos nunca vão para a imagem
+**/.env
+**/.env.*
+
+**/.git
+**/.gitignore
+
+# resíduo de editor que ficou no repositório (pode apagar no seu clone)
+backend/src/routes/sedRhCi1v
+
+# mídia e prints do anúncio (não são usados pela API)
+*.mp4
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.srt
+
+# material de apoio
+**/*.md
+**/test
+session.jsonl
